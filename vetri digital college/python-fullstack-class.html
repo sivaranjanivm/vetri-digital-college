@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Python Full Stack</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f8;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Overlay */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 40;
+            display: none;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 256px;
+            background-color: white;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            z-index: 50;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        .sidebar-content {
+            padding: 1.5rem;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo-circle {
+            width: 40px;
+            height: 40px;
+            background-color: #000;
+            border-radius: 50%;
+            margin-right: 0.75rem;
+        }
+
+        .logo-title {
+            font-weight: bold;
+            font-size: 1.125rem;
+        }
+
+        .logo-subtitle {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 0.75rem 1rem;
+            text-align: left;
+            background: none;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background-color: #f9fafb;
+        }
+
+        .nav-icon {
+            width: 32px;
+            height: 32px;
+            background-color: #d1fae5;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 0.75rem;
+            color: #059669;
+        }
+
+        /* Header */
+        .header {
+            background-color: white;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 30;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 80px;
+        }
+
+        .menu-btn {
+            padding: 0.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            border-radius: 0.5rem;
+            transition: background-color 0.2s;
+        }
+
+        .menu-btn:hover {
+            background-color: #f3f4f6;
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+        }
+
+        .header-logo-circle {
+            width: 64px;
+            height: 64px;
+            background-color: #059669;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        .header-logo-circle img{
+            width: 70px;
+            height: 70px;
+        }
+
+        .search-container {
+            flex: 1;
+            max-width: 600px;
+            margin: 0 2rem;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.5rem 2.5rem 0.5rem 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: #059669;
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .profile-circle {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background-color: #047857;
+            /* Green color matching your theme */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            transition: background-color 0.3s;
+        }
+
+        .profile-circle:hover {
+            background-color: #059669;
+        }
+
+
+
+        .btn {
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1rem;
+
+        }
+
+        .login-btn {
+            text-decoration: none;
+            color: #059669;
+            font-size: 1rem;
+        }
+
+        .signup-btn {
+            font-size: 1rem;
+            color: white;
+            text-decoration: none;
+        }
+
+        .btn-outline {
+            background: none;
+            border: 2px solid #059669;
+            color: #059669;
+        }
+
+        .btn-outline:hover {
+            background-color: #ecfdf5;
+        }
+
+        .btn-primary {
+            text-decoration: none;
+            background-color: #038a1a;
+            color: white;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background-color: #059669;
+        }
+
+        .btn-cta {
+            background-color: #038a1a;
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            font-size: 1.125rem;
+        }
+
+        .btn-cta a {
+            text-decoration: none;
+            background-color: #038a1a;
+            color: white;
+            font-size: 1.125rem;
+        }
+
+        .btn-cta:hover {
+            background-color: #059669;
+        }
+
+        .course-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .side-bar {
+            width: 500px;
+            background: #fff;
+            border-right: 1px solid #ddd;
+            padding: 15px;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .test-btn {
+            padding: 5px 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            background: #fff;
+        }
+
+        .progress-box {
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #ddd;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        #progressFill {
+            height: 100%;
+            width: 0%;
+            background: #27ae60;
+        }
+
+        .dayss {
+            color: #000;
+            list-style: none;
+            margin-top: 15px;
+        }
+
+        .dayss li {
+            padding: 25px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+        }
+
+        .dayss li.active {
+            background: #e8f7ef;
+            font-weight: bold;
+        }
+
+        .dayss li.locked {
+            color: #999;
+            cursor: pointer;
+        }
+
+        /* CONTENT */
+        .content {
+            flex: 1;
+            padding: 20px;
+            background: #e9f7f4;
+        }
+
+        .video-box {
+            height: 450px;
+            background: #000;
+            margin-top: 10px;
+        }
+
+        .video-box img {
+            width: 100%;
+            height: 100%;
+        }
+
+        .nav-btns {
+            margin: 15px 0;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .nav-btns button {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: none;
+            background: #27ae60;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        /* TOOLS */
+        .tools {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .tool {
+            padding: 15px;
+
+            text-align: center;
+            border-radius: 10px;
+            /* border: 2px solid #27ae60; */
+            cursor: pointer;
+        }
+
+        /* .tool.active {
+            background: #27ae60;
+            color: #fff;
+            
+        } */
+
+        .tool {
+            display: block;
+            gap: 10px;
+        }
+
+        .tool img {
+            width: 100px;
+            height: 100px;
+            overflow: hidden;
+            padding: 20px;
+            border-radius: 50%;
+            border: 2px solid #27ae60;
+
+        }
+
+        .tool p {
+            margin: 0 auto;
+            border: 1px solid #27ae60;
+            padding: 5px;
+            width: 45%;
+            border-radius: 10px;
+        }
+
+        .tool p:hover {
+            background-color: #038a1a;
+            color: white;
+        }
+
+        /* Footer Section */
+        .footer {
+            background-color: #d1fae5;
+            padding: 3rem 0 1rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 2fr;
+            gap: 3rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-logo-section {
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon-footer {
+            width: 60px;
+            height: 60px;
+            background-color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-text-footer h3 {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #111827;
+            margin-bottom: 0.25rem;
+        }
+
+        .logo-text-footer p {
+            font-size: 1rem;
+            color: #111827;
+        }
+
+        .footer-column {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .footer-heading {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 1rem;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-links a {
+            color: #374151;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: #22c55e;
+        }
+
+        .footer-contact {
+            list-style: none;
+        }
+
+        .footer-contact li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            color: #374151;
+        }
+
+        .footer-contact svg {
+            flex-shrink: 0;
+            margin-top: 0.25rem;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid #a7f3d0;
+            padding-top: 1.5rem;
+            text-align: center;
+        }
+
+        .footer-bottom p {
+            color: #374151;
+            font-size: 0.875rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .footer-content {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar Overlay -->
+    <div id="overlay" class="overlay"></div>
+
+    <!-- Sidebar -->
+    <div id="sidebar" class="sidebar">
+        <div class="sidebar-content">
+            <!-- Logo Section -->
+            <div class="sidebar-logo">
+                <div class="logo-circle"></div>
+                <div class="logo-text">
+                    <div class="logo-title">Vetri Digital</div>
+                    <div class="logo-subtitle">College</div>
+                </div>
+            </div>
+
+            <!-- Menu Items -->
+            <nav class="sidebar-nav">
+                <button class="nav-item">
+                    <div class="nav-icon">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                    </div>
+                    <span>Profile</span>
+                </button>
+
+                <button class="nav-item">
+                    <div class="nav-icon">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                        </svg>
+                    </div>
+                    <span>My Purchase</span>
+                </button>
+
+                <button class="nav-item">
+                    <div class="nav-icon">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </div>
+                    <span>Settings</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <!-- Menu Icon -->
+                <button id="menuBtn" class="menu-btn">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+
+                <!-- Logo -->
+                <div class="header-logo">
+                    <div class="header-logo-circle">
+                        <img src="image/vetri.jpg">
+                    </div>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="search-container">
+                    <input type="text" placeholder="What do want to learn?" class="search-input" id="searchInput">
+                    <svg class="search-icon" width="20" height="20" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+
+                <div class="header-actions">
+
+                    <!-- Auth Buttons -->
+                    <div class="auth-buttons" id="auth-buttons">
+                        <button class="btn btn-outline"><a href="login.html" class="login-btn">Login</a></button>
+                        <button class="btn btn-primary"><a href="signup.html" class="signup-btn">SignUp</a></button>
+                    </div>
+                    <div id="user-profile" class="user-profile" style="display: none;">
+                        <div class="profile-circle">
+                            <span id="user-initial">U</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="course-container">
+
+        <!-- LEFT SIDEBAR -->
+        <aside class="side-bar">
+            <div class="top">
+                <h3 id="toolTitle">Django 20 days</h3>
+                <button class="test-btn">Take a test</button>
+            </div>
+
+            <div class="progress-box">
+                <span id="progressText">0%</span>
+                <div class="progress-bar">
+                    <div id="progressFill"></div>
+                </div>
+            </div>
+
+            <ul class="dayss" id="dayList"></ul>
+        </aside>
+
+        <!-- RIGHT CONTENT -->
+        <main class="content">
+
+            <h2 class="head">Complete Django Essentials</h2>
+
+
+
+            <div class="video-box">
+                <img src="image/971a75bb735a3663a830f06204fb37b812064884.png" allowfullscreen>
+
+            </div>
+
+            <div class="nav-btns">
+                <button id="prevBtn">‹ Previous</button>
+                <button id="nextBtn">Next ›</button>
+            </div>
+
+            <!-- TOOLS -->
+            <section class="tools">
+
+                <div class="tool active" id="django" onclick="switchTool('django')">
+                    <img src="image/503d224f7b5f5c6c68809353c69a339b3290e55d.png">
+                    <p>Django</p>
+                </div>
+
+                <div class="tool" id="vscode" onclick="switchTool('vscode')">
+                    <img src="image/ae9b3da953b78bb7e1454668a563557cc7372fbc.png">
+                    <p>Visual Studio Code</p>
+                </div>
+
+                <div class="tool" id="github" onclick="switchTool('github')">
+                    <img src="image/4f61405a2680ee7b09da452bde56425a563cba77.png">
+                    <p>GitHub</p>
+                </div>
+
+                <div class="tool" id="mysql" onclick="switchTool('mysql')">
+                    <img src="image/b8ccf47c1e40d053e2471694d94e3cae9f6fa2b5.png">
+                    <p>MySQL</p>
+                </div>
+
+                <div class="tool" id="angular" onclick="switchTool('angular')">
+                    <img
+                        src="https://thumbs.dreamstime.com/b/airdroid-logo-airdroid-logo-white-background-vector-format-available-136767237.jpg">
+                    <p>Angular</p>
+                </div>
+
+                <div class="tool" id="angular" onclick="switchTool('bootstrap')">
+                    <img src="image/fcaf14ebdf879ad5cc9e4d7b74ffbc1cccf03078.png">
+                    <p>Bootstrap</p>
+                </div>
+
+                <div class="tool" id="react" onclick="switchTool('react')">
+                    <img src="image/4b9a23996d1693d8a72b9d76dc82eff2eaf9ca86.png">
+                    <p>React</p>
+                </div>
+
+                <div class="tool" id="projects" onclick="switchTool('projects')">
+                    <img src="image/1c1759de98dbc9b5ea40878c8f7d7b7f2486b2a6.png">
+                    <p>Projects</p>
+                </div>
+
+            </section>
+
+
+        </main>
+
+    </div>
+
+    <script>
+
+        // Get elements
+        const menuBtn = document.getElementById('menuBtn');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        const searchInput = document.getElementById('searchInput');
+
+        // Toggle sidebar function
+        function toggleSidebar() {
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        // Close sidebar function
+        function closeSidebar() {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+
+        // Event listeners
+        menuBtn.addEventListener('click', toggleSidebar);
+        overlay.addEventListener('click', closeSidebar);
+
+        // Close sidebar when pressing Escape key
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && sidebar.classList.contains('active')) {
+                closeSidebar();
+            }
+        });
+
+        // Navigation items click handlers
+        const navItems = document.querySelectorAll('.nav-item');
+        navItems.forEach(item => {
+            item.addEventListener('click', function () {
+                const itemText = this.querySelector('span').textContent;
+                console.log(`Navigating to: ${itemText}`);
+                // Add your navigation logic here
+                closeSidebar();
+            });
+        });
+
+        // Search functionality
+        searchInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                const searchQuery = this.value;
+                console.log(`Searching for: ${searchQuery}`);
+                // Add your search logic here
+            }
+        });
+
+        //  // Basic placeholder (no backend)
+        // document.querySelector(".primary").addEventListener("click", () => {
+        //     alert("Account created successfully!");
+        // });
+
+        // After successful signup
+
+        function handleSignup() {
+            const nameInput = document.getElementById("name").value;
+
+            localStorage.setItem("isLoggedIn", "true");
+            localStorage.setItem("username", nameInput);
+
+            window.location.href = "mypurchase.html";
+        }
+
+        const authButtons = document.getElementById("auth-buttons");
+        const userProfile = document.getElementById("user-profile");
+        const userInitial = document.getElementById("user-initial");
+
+        const isLoggedIn = localStorage.getItem("isLoggedIn");
+        const username = localStorage.getItem("username");
+
+        if (isLoggedIn === "true") {
+            authButtons.style.display = "none";
+            userProfile.style.display = "flex";
+
+            if (username) {
+                userInitial.textContent = username.charAt(0).toUpperCase();
+            }
+        }
+
+
+        // logout 
+
+        userProfile.onclick = () => {
+            localStorage.clear();
+            location.reload();
+        };
+
+
+
+        const totalDays = 10;
+        let currentTool = "figma";
+
+        const dayList = document.getElementById("dayList");
+        const progressFill = document.getElementById("progressFill");
+        const progressText = document.getElementById("progressText");
+        const toolTitle = document.getElementById("toolTitle");
+
+        function getCurrentDay(tool) {
+            return localStorage.getItem(tool)
+                ? parseInt(localStorage.getItem(tool))
+                : 1;
+        }
+
+        function setCurrentDay(tool, day) {
+            localStorage.setItem(tool, day);
+        }
+
+        function renderDays() {
+            dayList.innerHTML = "";
+            let currentDay = getCurrentDay(currentTool);
+
+            for (let i = 1; i <= totalDays; i++) {
+                const li = document.createElement("li");
+                li.textContent = "Day " + String(i).padStart(2, "0");
+
+                if (i === currentDay) li.classList.add("active");
+
+                li.onclick = () => {
+                    setCurrentDay(currentTool, i);
+                    renderDays();
+                    updateProgress();
+                };
+
+                dayList.appendChild(li);
+            }
+
+            const more = document.createElement("li");
+            more.textContent = "More Videos 🔒";
+            more.classList.add("locked");
+            more.onclick = () => alert("Upgrade to unlock more videos");
+            dayList.appendChild(more);
+        }
+
+        function updateProgress() {
+            let day = getCurrentDay(currentTool);
+            let percent = Math.floor((day / totalDays) * 100);
+            progressFill.style.width = percent + "%";
+            progressText.textContent = percent + "%";
+        }
+
+        function switchTool(tool) {
+            currentTool = tool;
+            toolTitle.textContent = tool.toUpperCase() + " 20 days";
+
+
+            document.querySelectorAll(".tool").forEach(t =>
+                t.classList.remove("active")
+            );
+            document.getElementById(tool).classList.add("active");
+
+            renderDays();
+            updateProgress();
+        }
+
+        /* NAV BUTTONS */
+        document.getElementById("nextBtn").onclick = () => {
+            let day = getCurrentDay(currentTool);
+            if (day < totalDays) {
+                setCurrentDay(currentTool, day + 1);
+                renderDays();
+                updateProgress();
+            }
+        };
+
+        document.getElementById("prevBtn").onclick = () => {
+            let day = getCurrentDay(currentTool);
+            if (day > 1) {
+                setCurrentDay(currentTool, day - 1);
+                renderDays();
+                updateProgress();
+            }
+        };
+
+        /* INIT */
+        switchTool("django");
+
+        // Update year in copyright
+        const currentYear = new Date().getFullYear();
+        const copyrightText = document.querySelector('.footer-bottom p');
+        if (copyrightText) {
+            copyrightText.innerHTML = copyrightText.innerHTML.replace('2025', currentYear);
+        }
+
+        console.log('Footer sections loaded successfully!');
+        // console.log(`Total testimonials: ${testimonialCards.length}`);
+        // console.log(`Total FAQs: ${faqItems.length}`);
+
+    </script>
+</body>
+
+</html>
